@@ -1,7 +1,7 @@
 {
   "name": "snezhok",
   "productName": "Snezhok",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Интерактивный снег на рабочем столе для Mac и Windows",
   "main": "src/main/main.js",
   "private": true,

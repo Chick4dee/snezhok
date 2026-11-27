@@ -124,14 +124,15 @@ function rebuildOverlays() {
 // Рабочая область и окна в координатах конкретного оверлея.
 function sceneFor(overlay) {
   const origin = overlay.win.getBounds();
-  const area = overlay.display.workArea;
   const bounds = overlay.display.bounds;
-  const windows = lastWindows
+  // Dock на Mac уже экрана, и сугроб на его высоте висел бы по бокам в воздухе,
+  // поэтому там снег лежит по самому низу. Панель задач Windows — во всю ширину.
+  const ground = isMac ? bounds : overlay.display.workArea;  const windows = lastWindows
     .map((w) => ({ ...w, x: w.x - origin.x, y: w.y - origin.y }))
     .filter((w) => w.x < origin.width && w.x + w.w > 0 && w.y < origin.height && w.y + w.h > 0);
   const front = lastWindows.find((w) => overlaps(w, bounds));
   return {
-    floor: area.y + area.height - origin.y,
+    floor: ground.y + ground.height - origin.y,
     windows,
     // верхнее окно закрывает весь экран — игра или видео, не мешаем
     fullscreen: Boolean(front && covers(front, bounds)),

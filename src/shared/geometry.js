@@ -45,7 +45,16 @@
     return surface.segments.some(([a, b]) => x >= a && x <= b);
   }
 
-  const api = { visibleSurfaces, subtract, inSegments, MIN_TOP };
+  // Точка заслонена окном: снег идёт на фоне рабочего стола, то есть позади окон.
+  // Над окном у самого верха экрана (развёрнутым) снежинки только мелькали бы
+  // по его шапке, поэтому оно заслоняет и полоску над собой.
+  function isCovered(windows, x, y) {
+    return windows.some(
+      (w) => x >= w.x && x < w.x + w.w && (w.y < MIN_TOP || y > w.y) && y < w.y + w.h,
+    );
+  }
+
+  const api = { visibleSurfaces, subtract, inSegments, isCovered, MIN_TOP };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Geometry = api;
 })(this);

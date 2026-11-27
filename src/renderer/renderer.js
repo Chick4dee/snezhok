@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { visibleSurfaces, inSegments } = window.Geometry;
+  const { visibleSurfaces, inSegments, isCovered } = window.Geometry;
   const { Pile, CELL } = window.Snow;
   const { sweep, needsPlow, SPEED } = window.Snowplow;
   const bridge = window.bridge;
@@ -273,14 +273,19 @@
       if (settings.garlands && s.id !== 'floor') drawGarland(s, time);
       drawPile(s);
     }
-    for (const c of clumps) dot(c.x, c.y, 2 + Math.sqrt(c.amount) * 0.6, '#eef6ff');
+    // всё летящее видно только там, где открыт рабочий стол
+    // снежинки чуть за боковым краем экрана проверяем по самой кромке
+    const open = (p) => !isCovered(scene.windows, Math.max(0, Math.min(width - 1, p.x)), p.y);
+    for (const c of clumps) if (open(c)) dot(c.x, c.y, 2 + Math.sqrt(c.amount) * 0.6, '#eef6ff');
     if (plow.active && plow.x > -300 && plow.x < width + 300) {
       // между сообщениями машина продолжает ехать, поэтому движение плавное
       const ahead = Math.min(0.05, (performance.now() - plow.received) / 1000) * SPEED * plow.dir;
       window.drawPlow(ctx, { ...plow, x: plow.x + ahead }, surfaces[surfaces.length - 1].y, settings.cat);
     }
-    for (const f of flakes) ctx.drawImage(flakeSprite, f.x - f.r * 1.5, f.y - f.r * 1.5, f.r * 3, f.r * 3);
-    for (const s of sparks) dot(s.x, s.y, s.r, `rgba(235,244,255,${Math.min(1, s.life * 2)})`);
+    for (const f of flakes) {
+      if (open(f)) ctx.drawImage(flakeSprite, f.x - f.r * 1.5, f.y - f.r * 1.5, f.r * 3, f.r * 3);
+    }
+    for (const s of sparks) if (open(s)) dot(s.x, s.y, s.r, `rgba(235,244,255,${Math.min(1, s.life * 2)})`);
   }
   let relaxClock = 0;
   function frame(time) {

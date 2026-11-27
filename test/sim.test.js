@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { visibleSurfaces } = require('../src/shared/geometry');
+const { visibleSurfaces, isCovered } = require('../src/shared/geometry');
 const { Pile } = require('../src/shared/snow');
 const { Tour, sweep, needsPlow, LEFTOVER } = require('../src/shared/plow');
 
@@ -143,4 +143,19 @@ test('куча ниже курсора не вырастает из воздух
   const before = pile.total();
   const spill = pile.push(100, 140, 32);
   assert.ok(Math.abs(pile.total() + spill.left + spill.right - before) < 0.1);
+});
+
+test('летящий снег заслоняется окнами и виден на рабочем столе', () => {
+  const windows = [{ x: 100, y: 200, w: 300, h: 150 }];
+  assert.ok(isCovered(windows, 250, 260));
+  for (const [x, y] of [[250, 199], [50, 260], [450, 260], [250, 360]]) assert.ok(!isCovered(windows, x, y));
+});
+
+test('развёрнутое окно прячет снег и у самого верхнего края', () => {
+  // y = 0 на Windows, ниже строки меню на Mac; новые снежинки появляются выше экрана
+  for (const top of [0, 25, 38]) {
+    const windows = [{ x: 0, y: top, w: 1000, h: 750 }];
+    for (const y of [-10, -1, 0, 5, top, top + 1, 400]) assert.ok(isCovered(windows, 500, y), `${top}/${y}`);
+    assert.ok(!isCovered(windows, 500, 795));
+  }
 });
