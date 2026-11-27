@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">
+  <title>Снежок</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <script src="../shared/geometry.js"></script>
+  <script src="../shared/snow.js"></script>
+  <script src="../shared/plow.js"></script>
+  <script src="cats.js"></script>
+  <script src="plow-draw.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "snezhok",
+  "productName": "Snezhok",
+  "version": "0.1.0",
+  "description": "Интерактивный снег на рабочем столе для Mac и Windows",
+  "main": "src/main/main.js",
+  "private": true,
+  "author": "Snezhok",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "koffi": "^3.3.8"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "local.snezhok.app",
+    "productName": "Snezhok",
+    "files": ["src/**/*", "package.json"],
+    "asarUnpack": ["node_modules/koffi/**", "node_modules/@koromix/**"],
+    "mac": {
+      "identity": "-",
+      "hardenedRuntime": false,
+      "category": "public.app-category.entertainment",
+      "target": ["dmg"],
+      "extendInfo": { "LSUIElement": true }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+name: Сборка для Mac
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # --force ставит нативный модуль koffi и для чужой архитектуры (сборка x64)
+      - run: npm ci
+      - if: matrix.arch == 'x64'
+        run: npm install --no-save --force @koromix/koffi-darwin-x64@$(node -p "require('./node_modules/koffi/package.json').version")
+      - run: npm test
+      - run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snezhok-${{ matrix.arch }}
+          path: dist/*.dmg
